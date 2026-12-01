@@ -19,7 +19,7 @@ purrr::map(list.files(here::here("R"), full.names = TRUE), source)
 ### Suggested readings
 
 - {{< fa link >}} [An introduction to t-tests](https://numiqo.com/tutorial/t-test)
-
+- {{< fa link >}} [Statistical testing in null worlds](https://nullworlds.andrewheiss.com/)
 
 ## Slides
 

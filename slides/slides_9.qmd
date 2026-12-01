@@ -1,8 +1,11 @@
 ---
 title: Statistical Inference for Means
 subtitle: ST201 - Data analysis
+revealjs-plugins:
+  - tabset
 filters:
   - code-window
+  - tabset
 ---
 
 ```{r}
@@ -66,6 +69,21 @@ student_sleep <- tibble(
   name = "sample_data",
   y = rnorm(n = 100, mean = 6.75, sd = 2.4)
 )
+
+# LOTR / Hobbit data
+ratings <- tibble(
+  Movie = rep(c("LOTR", "Hobbit"), each = 125),
+  Rating = case_when(
+    Movie == "LOTR" ~ rnorm(n = 250, mean = 75, sd = 10),
+    Movie == "Hobbit" ~ rnorm(n = 250, mean = 60, sd = 10),
+  )
+)
+
+# Small subset of data
+sample_ratings <- ratings |>
+  group_by(Movie) |>
+  slice_head(n = 4) |>
+  ungroup()
 ```
 
 ## Plan for today {style="font-size: 80%;"}
@@ -538,19 +556,180 @@ $$
 ```{r}
 #| label: chunk-7
 
-tibble(
-  group = rep(c("Smoke", "Doesn't smoke"), each = 125),
-  y = case_when(
-    group == "Smoke" ~ rnorm(n = 250, mean = 5, sd = 1),
-    group == "Doesn't smoke" ~ rnorm(n = 250, mean = 2, sd = 0.5),
-  )
-) |>
-  ggplot(aes(y)) +
+ratings |>
+  ggplot(aes(Rating)) +
   geom_histogram(fill = "steelblue4", colour = "black", alpha = 0.5) +
-  labs(x = NULL, y = NULL) +
-  facet_wrap(~group) +
+  geom_vline(
+    xintercept = mean(ratings$Rating),
+    linetype = "dashed",
+    colour = "red",
+    linewidth = 0.7
+  ) +
+  labs(x = "Movie rating", y = "Count") +
+  facet_wrap(~Movie) +
   theme_classic()
 ```
+
+---
+
+<br>
+<br>
+<br>
+
+```{r}
+#| label: sup-chunk-1
+
+tribble(
+  ~Hobbit , ~LOTR , ~Difference ,
+  59.60   , 75.0  , -15.40
+) |>
+  tt() |>
+  style_tt(i = 0, bold = TRUE) |>
+  style_tt(i = c(0, 1), align = "c")
+```
+
+::: {.fragment .fade-up}
+
+[**But is that difference real?**]{.center}
+
+[**Could it potentially be zero?**]{.center}
+
+[**We need to do some hypothesis testing.**]{.center}
+
+:::
+
+---
+
+## Hypothesis testing
+
+### Through simulation
+
+::::: {.columns}
+:::: {.column}
+
+### Original data {.center}
+
+```{r}
+#| label: sup-chunk-2a
+
+sample_ratings |>
+  tt(digits = 2) |>
+  style_tt(i = 0, bold = TRUE)
+```
+
+[**Difference = -15.40**]{.center}
+
+::::
+:::: {.column}
+::: {.fragment .fade-up}
+### Shuffled data {.center}
+
+```{r}
+#| label: sup-chunk-2b
+
+sample_ratings |>
+  mutate(
+    Movie = c(
+      "Hobbit",
+      "LOTR",
+      "LOTR",
+      "Hobbit",
+      "Hobbit",
+      "LOTR",
+      "Hobbit",
+      "LOTR"
+    )
+  ) |>
+  tt(digits = 2) |>
+  style_tt(i = 0, bold = TRUE)
+```
+
+[**Difference = ?**]{.center}
+
+:::
+::::
+:::::
+
+## Hypothesis testing
+
+### Through simulation
+
+
+::: {.panel-tabset}
+
+## Shuffling
+
+```{r}
+#| label: sup-chunk-3a
+
+# Make a null universe
+null_world <- ratings |>
+  infer::specify(Rating ~ Movie) |>
+  infer::hypothesise(null = "independence") |>
+  infer::generate(reps = 5000, type = "permute") |>
+  infer::calculate(stat = "diff in means", order = c("Hobbit", "LOTR"))
+
+# Output
+null_world |>
+  rename(Shuffle = replicate, Difference = stat) |>
+  slice_head(n = 8) |>
+  tt(digits = 4) |>
+  style_tt(i = 0, bold = TRUE) |>
+  style_tt(align = "c")
+```
+
+## Visualise
+
+```{r}
+#| label: sup-chunk-3b
+
+null_world |>
+  ggplot(aes(x = stat)) +
+  geom_histogram(
+    fill = ggokabeito::palette_okabe_ito(2, alpha = 0.7),
+    colour = "black"
+  ) +
+  labs(x = "Difference", y = "Count") +
+  theme_classic()
+```
+
+## Our difference
+
+```{r}
+#| label: sup-chunk-3c
+
+null_world |>
+  ggplot(aes(x = stat)) +
+  geom_histogram(
+    fill = ggokabeito::palette_okabe_ito(2, alpha = 0.7),
+    colour = "black"
+  ) +
+  geom_vline(
+    xintercept = -15.40,
+    linetype = "dashed",
+    colour = "red",
+    linewidth = 0.8
+  ) +
+  labs(x = "Difference", y = "Count") +
+  theme_classic()
+```
+
+## Code
+
+```{r}
+#| label: sup-chunk-3d
+#| echo: true
+#| eval: false
+
+ratings |>
+  infer::specify(Rating ~ Movie) |>
+  infer::hypothesise(null = "independence") |>
+  infer::generate(reps = 5000, type = "permute") |>
+  infer::calculate(stat = "diff in means", order = c("Hobbit", "LOTR")) |>
+  infer::visualise()
+```
+
+:::
 
 ## The two-sample $t$-test {style="font-size: 80%;"}
 
