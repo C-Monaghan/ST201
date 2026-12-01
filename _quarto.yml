@@ -23,13 +23,13 @@ website:
 
   page-navigation: true
 
-  announcement:
-    icon: pencil
-    dismissable: false
-    content: |
-      **Please complete assignment 4 before your next tutorial**
-    type: danger
-    position: below-navbar
+  #announcement:
+  #  icon: pencil
+  #  dismissable: false
+  #  content: |
+  #    **Please complete assignment 4 before your next tutorial**
+  #  type: danger
+  #  position: below-navbar
 
   navbar:
     pinned: true
