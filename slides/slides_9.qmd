@@ -502,8 +502,8 @@ For the sleep example, the 95% confidence interval is approximately:
 
 $$
 \begin{aligned}
-& \bar{X} \pm \operatorname{T}(\operatorname{SE}) \\[8pt]
-& 6.75 \pm 2.093(0.537) = (5.63,\ 7.87)
+& \bar{X} \pm \operatorname{T}_{crit}(\operatorname{SE}) \\[8pt]
+& 6.75 \pm 2.33(0.537) = (5.63,\ 7.87)
 \end{aligned}
 $$
 
