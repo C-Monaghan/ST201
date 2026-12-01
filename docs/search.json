@@ -36,7 +36,7 @@
     "href": "content/content_10.html",
     "title": "Linear regression",
     "section": "",
-    "text": "Distinguish correlation from linear regression\nUnderstand the fundamental properties of linear regression\nLearn how to check the assumptions of a linear model",
+    "text": "ImportantI will be unavailable this week, so you will have a guest lecturer for this class",
     "crumbs": [
       "Content",
       "Linear regression"
@@ -46,8 +46,8 @@
     "objectID": "content/content_10.html#learning-objectives",
     "href": "content/content_10.html#learning-objectives",
     "title": "Linear regression",
-    "section": "",
-    "text": "Distinguish correlation from linear regression\nUnderstand the fundamental properties of linear regression\nLearn how to check the assumptions of a linear model",
+    "section": "Learning objectives",
+    "text": "Learning objectives\n\nDistinguish correlation from linear regression\nUnderstand the fundamental properties of linear regression\nLearn how to check the assumptions of a linear model",
     "crumbs": [
       "Content",
       "Linear regression"
@@ -580,7 +580,7 @@
     "href": "content/content_09.html#readings",
     "title": "Inference for Means",
     "section": "Readings",
-    "text": "Readings\n\nSuggested readings\n\n An introduction to t-tests",
+    "text": "Readings\n\nSuggested readings\n\n An introduction to t-tests\n Statistical testing in null worlds",
     "crumbs": [
       "Content",
       "Inference for means"
