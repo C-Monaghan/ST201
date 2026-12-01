@@ -2,6 +2,10 @@
 title: Linear regression
 ---
 
+::: {.callout-important}
+## I will be unavailable this week, so you will have a guest lecturer for this class
+:::
+
 ```{r}
 #| label: setup
 #| include: false
