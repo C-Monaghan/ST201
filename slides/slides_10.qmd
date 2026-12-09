@@ -1,6 +1,9 @@
 ---
 title: Regression
 subtitle: ST201 - Data analysis
+author:
+  - name: Dr Antonia Alessandra Lemos dos Santos
+    affiliations: Department of Mathematics and Statistics, Maynooth University
 revealjs-plugins:
   - tabset
 filters:
