@@ -1,0 +1,25 @@
+---
+title: Revision
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+purrr::map(list.files(here::here("R"), full.names = TRUE), source)
+```
+
+<br>
+
+![](https://media1.tenor.com/m/eIV3XiQyw4AAAAAC/you-did-it-willy-wonka-and-the-chocolate-factory.gif){fig-align="center"}
+
+## Slides
+
+```{r}
+#| label: add-slides
+#| echo: false
+#| eval: true
+#| results: asis
+
+add_slides(slide_id = "/slides/output/slides_11.html")
+```

@@ -1,0 +1,320 @@
+---
+title: Revision
+subtitle: ST201 - Data analysis
+author:
+  - name: Dr Cormac Monaghan
+    affiliations: Department of Mathematics and Statistics, Maynooth University
+filters:
+  - code-window
+  - timeline
+  - snow
+---
+
+```{r}
+#| label: setup
+
+set.seed(4321)
+
+# Options ----------------------------------------------------------------------
+knitr::opts_chunk$set(fig.align = "center")
+
+# Tinytable math
+options(tinytable_html_mathjax = TRUE)
+
+# Packages ---------------------------------------------------------------------
+library(dplyr)
+library(ggplot2)
+library(tinytable)
+library(patchwork)
+
+# Data -------------------------------------------------------------------------
+student_performance <- here::here("data/student_performance.RDS") |> readRDS()
+airlines <- here::here("data/airline.RDS") |> readRDS()
+
+```
+
+<br>
+
+![](https://media1.tenor.com/m/eIV3XiQyw4AAAAAC/you-did-it-willy-wonka-and-the-chocolate-factory.gif)
+
+## The semester {style="font-size: 70%;"}
+
+::: {.timeline .horizontal .fragment-conveyor}
+::: {.event data-label="Weeks 1 - 4"}
+**Intro to data analysis**
+
+- Foundations in data
+- Numerical data analysis
+- Categorical data analysis
+
+:::
+::: {.event .fragment data-label="Weeks 5 - 7"}
+**Probability distributions**
+
+- Random variables
+- Discrete probability distributions
+- Continous probability distributions
+
+:::
+::: {.event .fragment data-label="Weeks 8 - 10"}
+**Hypothesis testing**
+
+- Hypothesis tests
+- Correlation
+- Regression
+
+:::
+:::
+
+<br>
+
+::: {.fragment .fade-up .center .alert style="font-size: 200%;"}
+**How to use data to answer research questions**
+:::
+
+## Intro to data analysis
+
+<br>
+
+:::: {.columns}
+::: {.column}
+![](assets/numerical-data.png)
+:::
+::: {.column}
+![](assets/categorical-data.jpg)
+:::
+::::
+
+## Intro to data analysis {style="font-size: 65%;"}
+
+<br>
+
+::::: {.columns}
+:::: {.column}
+
+### **Numerical data** {.center}
+
+- Means
+- Standard deviations
+- Ranges
+
+```{r}
+#| label: chunk-1a
+#| echo: true
+#| collapse: true
+
+# Find the mean exam grade for all students
+mean(student_performance$grade)
+
+# Find the median exam grade for all students
+median(student_performance$grade)
+
+# What is the range of exam grades for all students
+range(student_performance$grade)
+
+# What are the quantiles for exam grades for all students
+quantile(student_performance$grade)
+```
+
+::::
+
+:::: {.column}
+
+
+::: {.fragment .fade-left}
+
+### **Categorical data** {.center}
+
+- Frequency tables
+- Marginal / condition distributions
+- $\chi^2$ tests
+
+```{r}
+#| label: chunk-1b
+#| echo: true
+#| collapse: true
+
+# What are the frequencies of airline statisfaction per seating class
+table(airlines)
+
+# What are the proportions of these frequencies
+prop.table(table(airlines))
+
+# Is there an association between airline statisfaction and seating class
+chisq.test(table(airlines))
+```
+
+:::
+::::
+:::::
+
+## Probability distributions {style="font-size: 70%;"}
+
+<br>
+
+::::: {.columns}
+
+:::: {.column}
+
+### **Discrete random variables** {.center}
+
+- $X \in \{1, 2, \dots, \infty\}$
+- Probability mass functions $P(X = x)$
+- Bernoulli, Binomial, and Poisson distributions
+
+<br>
+
+```{r}
+#| label: chunk-2a
+
+tibble(x = sample(x = c(1:6), size = 100, replace = TRUE)) |>
+  count(x) |>
+  ggplot(aes(x = x, y = n)) +
+  geom_col(colour = "black", fill = "#56B4E9") +
+  scale_x_continuous(breaks = seq(1, 6, by = 1), labels = c(1:6)) +
+  labs(x = "Random variable", y = "Count") +
+  theme_classic()
+
+```
+
+::::
+:::: {.column}
+::: {.fragment .fade-left}
+
+### **Continuous random variables** {.center}
+
+- $X \in \{1, 1.21, 1.321, \dots, \infty\}$
+- Probability density functions $f(x)$
+- Uniform, Exponential, and Normal distributions
+
+<br>
+
+```{r}
+#| label: chunk-2b
+
+tibble(x = rexp(n = 1000, rate = 1)) |>
+  ggplot(aes(x = x)) +
+  geom_density(colour = "black", fill = "#56B4E9") +
+  scale_x_continuous(breaks = seq(1, 6, by = 1), labels = c(1:6)) +
+  labs(x = "Random variable", y = "Density") +
+  theme_classic()
+
+```
+
+:::
+::::
+:::::
+
+## Hypothesis tests {style="font-size: 70%;"}
+
+<br>
+
+::::: {.columns}
+
+:::: {.column}
+
+### **Tests for means** {.center}
+
+- One sample t-tests
+- Between groups t-tests
+
+<br>
+
+```{r}
+#| label: chunk-3a
+
+tibble(x = rep(c("Group A", "Group B"), each = 100)) |>
+  mutate(
+    y = ifelse(
+      x == "Group A",
+      rnorm(100, mean = 2, sd = 1),
+      rnorm(100, mean = 4, sd = 1.5)
+    )
+  ) |>
+  ggplot(aes(x = x, y = y, colour = x, fill = x)) +
+  gghalves::geom_half_point(
+    transformation = ggbeeswarm::position_quasirandom(),
+    size = 0.8,
+    side = "l"
+  ) +
+  gghalves::geom_half_boxplot(colour = "black", side = "r") +
+  ggokabeito::scale_colour_okabe_ito() +
+  ggokabeito::scale_fill_okabe_ito() +
+  labs(x = NULL, y = "Y variable") +
+  guides(colour = "none", fill = "none") +
+  theme_classic()
+```
+
+::::
+
+:::: {.column}
+
+### **Tests for prediction** {.center}
+
+- Correlations
+- Regression
+
+<br>
+
+```{r}
+#| label: chunk-3b
+
+tibble(
+  x = rnorm(100, mean = 5, sd = 1.25),
+  y = 3.45 + (0.321 * x) + rnorm(100, mean = 0.124, sd = 0.321)
+) |>
+  ggplot(aes(x = x, y = y)) +
+  geom_point(size = 0.8, alpha = 0.75) +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(x = "X variable", y = "Y variable") +
+  theme_classic()
+```
+
+::::
+
+:::::
+
+## The final exam
+
+### General overview
+
+[{{< fa calendar >}}]{.fa-li} **Date:** January 7th 10am - 12pm
+
+[{{< fa map-pin >}}]{.fa-li} **Location:** Physics hall (or GFLAB)
+
+[{{< fa clock >}}]{.fa-li} **Time:** 2 hours long
+
+[{{< fa pencil >}}]{.fa-li} **Grade:** Worth 75% of final grade
+
+[{{< fa question >}}]{.fa-li} **Structure:** 8 questions (100 marks total)
+
+<br>
+
+[**Will assess everything that we covered throughout the semester**]{.center}
+
+## The final exam
+
+### General overview
+
+<br>
+
+::: {.callout-tip}
+
+## Some tips for exam
+
+- Make sure your laptop is **fully charged**
+- Make sure you can log into **Moodle** and the **RServer** on the day
+- Do the **practice quiz**
+- The exam is **open book** - so prepare all your material in advance
+- **Breathe**
+:::
+
+---
+
+<br>
+<br>
+<br>
+<br>
+
+
+![](assets/feedback_form.png)
